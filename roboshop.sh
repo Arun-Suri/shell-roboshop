@@ -2,9 +2,8 @@
 
 AMI_ID="ami-0055977a6e828a4f4"
 SG_ID="sg-07232c17e03b41ea1" #
-INSTANCES=("mongodb" "redis" "mysql" 
+INSTANCES=("mongodb" "redis" "mysql" "frontend")
 #"rabbitmq" "catalogue" "user" "cart" "payment" "dispatch" 
-"frontend")
 ZONE_ID="Z10294841VSCOUVFO9DH1"
 DOMAIN_NAME="arunsubramani8467.shop"
 
