@@ -2,7 +2,7 @@
 
 AMI_ID="ami-0055977a6e828a4f4"
 SG_ID="sg-07232c17e03b41ea1" #
-INSTANCES=("mongodb" "redis" "frontend")
+INSTANCES=("mongodb" "mysql" "shipping")
 #"rabbitmq" "catalogue" "user" "cart" "payment" "dispatch" 
 ZONE_ID="Z10294841VSCOUVFO9DH1"
 DOMAIN_NAME="arunsubramani8467.shop"
@@ -17,4 +17,23 @@ do
     IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text)
    fi
    echo "$instance IP address: $IP"
+
+    aws route53 change-resource-record-sets \
+    --hosted-zone-id $ZONE_ID \
+    --change-batch '
+    {
+        "Comment": "Creating or Updating a record set for cognito endpoint"
+        ,"Changes": [{
+        "Action"              : "UPSERT"
+        ,"ResourceRecordSet"  : {
+            "Name"              : "'$instance'.'$DOMAIN_NAME'"
+            ,"Type"             : "A"
+            ,"TTL"              : 1
+            ,"ResourceRecords"  : [{
+                "Value"         : "'$IP'"
+            }]
+        }
+        }]
+    }'
+
 done
