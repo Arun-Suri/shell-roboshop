@@ -79,8 +79,15 @@ cp $SCRIPT_DIR/mongo.repo /etc/yum.repos.d/mongo.repo
 dnf install mongodb-mongosh -y &>>$LOG_FILE
 VALIDATE $? "Installing MongoDB Client"
 
-mongosh --host mongodb-redis.arunsubramani8467.shop </app/db/master-data.js &>>$LOG_FILE
-VALIDATE $? "Loading dtat into mongodb"
+STATUS=$(mongosh --host mongodb-redis.arunsubramani8467.shop -eval 'db.getMongo().getDBNames().indexOf("catalogue")')
+if [ $STATUS -lt 0 ]
+then
+    mongosh --host mongodb-redis.arunsubramani8467.shop </app/db/master-data.js &>>$LOG_FILE
+    VALIDATE $? "Loading data into MongoDB"
+else
+    echo -e "Data is already loaded ... $Y SKIPPING $N"
+fi
+
 
 
 
