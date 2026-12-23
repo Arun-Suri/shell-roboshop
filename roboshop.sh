@@ -10,7 +10,7 @@ DOMAIN_NAME="arunsubramani8467.shop"
 for instance in ${INSTANCES[@]}
 do
    INSTANCE_ID=$(aws ec2 run-instances --image-id ami-0055977a6e828a4f4 --instance-type t3.micro --security-group-ids sg-07232c17e03b41ea1 --tag-specifications "ResourceType=instance,Tags=[{Key=Name, Value=$instance}]" --query "Instances[0].InstanceId" --output text)
-   if [ $instance !="frontend" ]
+   if [ "$instance" !="frontend" ]
    then
     IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PrivateIpAddress" --output text)
    else
