@@ -42,10 +42,15 @@ VALIDATE $? "Enabling nodejs:20"
 dnf install nodejs -y &>>$LOG_FILE
 VALIDATE $? "Installing nodejs:20"
 
-useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>>$LOG_FILE
-VALIDATE $? "Create roboshop system user"
-
-mkdir /app 
+id roboshop
+if [$? -ne 0]
+then
+    useradd --system --home /app --shell /sbin/nologin --comment "roboshop system user" roboshop &>>$LOG_FILE
+    VALIDATE $? "Create roboshop system user"
+else
+    echo -e "System user roboshop already created... $Y SKIPPING"$N
+fi
+mkdir -p /app 
 VALIDATE $? "Creating app directory"
 
 curl -o /tmp/catalogue.zip https://roboshop-artifacts.s3.amazonaws.com/catalogue-v3.zip &>>$LOG_FILE
@@ -74,7 +79,7 @@ dnf install mongodb-mongosh -y &>>$LOG_FILE
 VALIDATE $? "Installing MongoDB Client"
 
 mongosh --host mongodb-redis.arunsubramani8467.shop </app/db/master-data.js &>>$LOG_FILE
-VALIDATE $? ""
+VALIDATE $? "Loading dtat into mongodb"
 
 
 
