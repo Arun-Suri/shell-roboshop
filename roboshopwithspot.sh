@@ -5,8 +5,8 @@ SG_ID="sg-07232c17e03b41ea1"
 ZONE_ID="Z10294841VSCOUVFO9DH1"
 DOMAIN_NAME="arunsubramani8467.shop"
 
-ONDEMAND_INSTANCES=("mongodb" "mysql" "shipping" "redis-rabbitmq")
-SPOT_INSTANCES=("frontend" "catalogue" "user-cart" "payment-dispatch")
+ONDEMAND_INSTANCES=("mongodb-redis" "mysql" "shipping")
+SPOT_INSTANCES=("frontend" "catalogue" "user-cart" "payment-dispatch-rabbitmq")
 
 launch_and_register() {
   local instance="$1"
