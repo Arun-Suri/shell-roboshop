@@ -2,7 +2,7 @@
 
 AMI_ID="ami-0055977a6e828a4f4"
 SG_ID="sg-07232c17e03b41ea1" #
-INSTANCES=("mongodb" "redis" "mysql" "frontend")
+INSTANCES=("mongodb" "redis" "frontend")
 #"rabbitmq" "catalogue" "user" "cart" "payment" "dispatch" 
 ZONE_ID="Z10294841VSCOUVFO9DH1"
 DOMAIN_NAME="arunsubramani8467.shop"
@@ -10,11 +10,11 @@ DOMAIN_NAME="arunsubramani8467.shop"
 for instances in ${INSTANCES[@]}
 do
    INSTANCE_ID=$(aws ec2 run-instances --image-id ami-0055977a6e828a4f4 --instance-type t3.micro --security-group-ids sg-07232c17e03b41ea1 --tag-specifications "ResourceType=instance,Tags=[{Key=Name, Value=test}]" --query "Instances[0].InstanceId" --output text)
-   if [$instance !="frontend"]
+   if [ $instance !="frontend" ]
    then
-    IP=aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PrivateIpAddress" --output text
+    IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PrivateIpAddress" --output text)
    else
-    IP=aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text
+    IP=$(aws ec2 describe-instances --instance-ids $INSTANCE_ID --query "Reservations[0].Instances[0].PublicIpAddress" --output text)
    fi
    echo "$instance IP address: $IP"
 done
