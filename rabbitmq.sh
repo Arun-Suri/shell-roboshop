@@ -40,16 +40,16 @@ VALIDATE(){
 cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
 VALIDATE $? "Adding rabbitmq repo"
 
-dnf install rabbitmq-server -y
+dnf install rabbitmq-server -y &>>"$LOG_FILE"
 VALIDATE $? "Install rabbitmq server"
 
-systemctl enable rabbitmq-server
+systemctl enable rabbitmq-server &>>"$LOG_FILE"
 VALIDATE $? "enable rabbitmq server"
 
-systemctl start rabbitmq-server
+systemctl start rabbitmq-server &>>"$LOG_FILE"
 VALIDATE $? "start rabbitmq server"
 
-rabbitmqctl add_user roboshop $RABBITMQ_PASSWORD
+rabbitmqctl add_user roboshop $RABBITMQ_PASSWORD &>>"$LOG_FILE"
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*"
 
 END_TIME=$(date +%s)
