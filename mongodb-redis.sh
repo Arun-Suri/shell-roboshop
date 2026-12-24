@@ -1,5 +1,6 @@
 #!/bin/bash
 
+START_TIME=$(date +%s)
 USERID=$(id -u)
 R="\e[31m"
 G="\e[32m"
@@ -49,3 +50,28 @@ VALIDATE $? "Editing MongoDB conf file for remote connections"
 
 systemctl restart mongod
 VALIDATE $? "Restarting MongoDB"
+
+echo "-------------------Installing redis--------------------------"
+
+dnf module disable redis -y &>>$LOG_FILE
+VALIDATE $? "Disabling default redis version"
+
+dnf module enable redis:7 -y &>>$LOG_FILE
+VALIDATE $? "Enabling redis 7 version"
+
+dnf install redis -y  &>>$LOG_FILE
+VALIDATE $? "Installing redis 7 version"
+
+sed -i -e 's/127.0.0.1/0.0.0.0/g' -e '/protected-mode/ c protected-mode no' /etc/redis/redis.conf
+VALIDATE $? "edited redis.conf to accept remote connections"
+
+systemctl enable redis  &>>$LOG_FILE
+VALIDATE $? "enable redis"
+
+systemctl start redis  &>>$LOG_FILE
+VALIDATE $? "start redis"
+
+END_TIME=$(date +%s)
+TOTAL_TIME=$(( $END_TIME - $START_TIME))
+
+echo -e "Script execution completed successfully, $Y time taken: TOTAL_TIME $N" |tee -a $LOG_FILE
