@@ -81,9 +81,9 @@ VALIDATE $? "Starting shipping"
 dnf install mysql -y &>>$LOG_FILE
 VALIDATE $? "Install mysql"
 
-mysql -h mysql.arunsubramani8467.shop -uroot -pRoboShop@1 < /app/db/schema.sql &>>$LOG_FILE
-mysql -h mysql.arunsubramani8467.shop -uroot -pRoboShop@1 < /app/db/app-user.sql &>>$LOG_FILE
-mysql -h mysql.arunsubramani8467.shop -uroot -pRoboShop@1 < /app/db/master-data.sql &>>$LOG_FILE
+mysql -h mysql.arunsubramani8467.shop -uroot -p$MYSQL_ROOT_PASSOWRD < /app/db/schema.sql &>>$LOG_FILE
+mysql -h mysql.arunsubramani8467.shop -uroot -p$MYSQL_ROOT_PASSOWRD < /app/db/app-user.sql &>>$LOG_FILE
+mysql -h mysql.arunsubramani8467.shop -uroot -p$MYSQL_ROOT_PASSOWRD < /app/db/master-data.sql &>>$LOG_FILE
 VALIDATE $? "Loading data into MySQL"
 
 systemctl restart shipping &>>$LOG_FILE
