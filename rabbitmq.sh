@@ -38,16 +38,16 @@ VALIDATE(){
 }
 
 cp rabbitmq.repo /etc/yum.repos.d/rabbitmq.repo
-VALIDATE $1 "Adding rabbitmq repo"
+VALIDATE $? "Adding rabbitmq repo"
 
 dnf install rabbitmq-server -y
-VALIDATE $1 "Install rabbitmq server"
+VALIDATE $? "Install rabbitmq server"
 
 systemctl enable rabbitmq-server
-VALIDATE $1 "enable rabbitmq server"
+VALIDATE $? "enable rabbitmq server"
 
 systemctl start rabbitmq-server
-VALIDATE $1 "start rabbitmq server"
+VALIDATE $? "start rabbitmq server"
 
 rabbitmqctl add_user roboshop $RABBITMQ_PASSWORD
 rabbitmqctl set_permissions -p / roboshop ".*" ".*" ".*"
