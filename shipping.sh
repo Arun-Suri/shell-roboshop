@@ -81,7 +81,7 @@ VALIDATE $? "Starting shipping"
 dnf install mysql -y &>>$LOG_FILE
 VALIDATE $? "Install mysql"
 
-mysql -h mysql.arunsubramani8467.shop -u root -pRoboShop@1 -e 'use cities' # to check whether schema exists
+mysql -h mysql.arunsubramani8467.shop -u root -p$MYSQL_ROOT_PASSOWRD -e 'use cities' # to check whether schema exists
 if [ $? -ne 0 ]
 then
     mysql -h mysql.arunsubramani8467.shop -uroot -p$MYSQL_ROOT_PASSOWRD < /app/db/schema.sql &>>$LOG_FILE
