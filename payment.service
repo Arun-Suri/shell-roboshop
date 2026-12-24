@@ -3,7 +3,7 @@ Description=Payment Service
 
 [Service]
 User=root
-WorkingDirectory=/app
+WorkingDirectory=/opt/payment
 // highlight-start
 Environment=CART_HOST=user-cart.arunsubramani8467.shop
 Environment=CART_PORT=8081
