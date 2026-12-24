@@ -81,7 +81,7 @@ rm -rf /opt/payment/*
 cd /opt/payment || exit 1
 VALIDATE $? "Moving to /opt/payment directory"
 
-unzip /tmp/payment.zip &>>"$LOG_FILE"
+unzip -o /tmp/payment.zip &>>"$LOG_FILE"
 VALIDATE $? "Unzipping payment"
 
 pip3 install -r requirements.txt &>>"$LOG_FILE"
@@ -101,6 +101,71 @@ VALIDATE $? "enable payment"
 
 systemctl start payment &>>"$LOG_FILE"
 VALIDATE $? "start payment"
+
+echo "--------------dispatch service--------------"
+
+dnf install golang -y &>>"$LOG_FILE"
+VALIDATE $? "Installing GoLang"
+
+mkdir -p /opt/dispatch
+VALIDATE $? "Creating /opt/dispatch directory"
+
+curl -L -o /tmp/dispatch.zip https://roboshop-artifacts.s3.amazonaws.com/dispatch-v3.zip &>>"$LOG_FILE"
+VALIDATE $? "Downloading dispatch"
+
+rm -rf /opt/dispatch/*
+cd /opt/dispatch || exit 1
+VALIDATE $? "Moving to /opt/dispatch directory"
+
+unzip -o /tmp/dispatch.zip &>>"$LOG_FILE"
+VALIDATE $? "Unzipping dispatch"
+
+go mod init dispatch &>>"$LOG_FILE"
+VALIDATE $? "Initializing Go module"
+
+go get &>>"$LOG_FILE"
+VALIDATE $? "Downloading Go dependencies"
+
+go build &>>"$LOG_FILE"
+VALIDATE $? "Building dispatch binary"
+
+chown -R roboshop:roboshop /opt/dispatch
+VALIDATE $? "Setting ownership on /opt/dispatch"
+
+if [ -f "$SCRIPT_DIR/dispatch.service" ]; then
+    cp "$SCRIPT_DIR/dispatch.service" /etc/systemd/system/dispatch.service &>>"$LOG_FILE"
+    VALIDATE $? "Copying dispatch service"
+else
+    cat <<'EOF' > /etc/systemd/system/dispatch.service
+[Unit]
+Description=Dispatch Service
+
+[Service]
+User=roboshop
+WorkingDirectory=/opt/dispatch
+Environment=AMQP_HOST=172.31.15.7
+Environment=AMQP_USER=roboshop
+Environment=AMQP_PASS=roboshop123
+ExecStart=/opt/dispatch/dispatch
+SyslogIdentifier=dispatch
+
+[Install]
+WantedBy=multi-user.target
+EOF
+    VALIDATE $? "Writing dispatch service"
+fi
+
+sed -i "s/^Environment=AMQP_PASS=.*/Environment=AMQP_PASS=${RABBITMQ_PASSWORD}/" /etc/systemd/system/dispatch.service &>>"$LOG_FILE"
+VALIDATE $? "Syncing AMQP_PASS in dispatch.service"
+
+systemctl daemon-reload &>>"$LOG_FILE"
+VALIDATE $? "Daemon reload for dispatch"
+
+systemctl enable dispatch &>>"$LOG_FILE"
+VALIDATE $? "Enabling dispatch"
+
+systemctl start dispatch &>>"$LOG_FILE"
+VALIDATE $? "Starting dispatch"
 
 END_TIME=$(date +%s)
 TOTAL_TIME=$((END_TIME - START_TIME))

@@ -1,0 +1,14 @@
+[Unit]
+Description=Dispatch Service
+
+[Service]
+User=roboshop
+WorkingDirectory=/opt/dispatch
+Environment=AMQP_HOST=payment-dispatch-rabbitmq.arunsubramani8467.shop
+Environment=AMQP_USER=roboshop
+Environment=AMQP_PASS=roboshop123
+ExecStart=/opt/dispatch/dispatch
+SyslogIdentifier=dispatch
+
+[Install]
+WantedBy=multi-user.target
