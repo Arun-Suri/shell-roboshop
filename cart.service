@@ -1,0 +1,15 @@
+[Unit]
+Description = Cart Service
+[Service]
+User=roboshop
+WorkingDirectory=/opt/cart
+Environment=PORT=8081
+Environment=CART_SERVER_PORT=8081
+Environment=REDIS_HOST=mongodb-redis.arunsubramani8467.shop
+Environment=CATALOGUE_HOST=catalogue.arunsubramani8467.shop
+Environment=CATALOGUE_PORT=8080
+ExecStart=/bin/node /opt/cart/server.js
+SyslogIdentifier=cart
+
+[Install]
+WantedBy=multi-user.target

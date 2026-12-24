@@ -75,11 +75,37 @@ systemctl enable user &>>$LOG_FILE
 systemctl start user &>>$LOG_FILE
 VALIDATE $? "starting user"
 
+echo "--------------cart service--------------"
+
+mkdir -p /opt/cart
+VALIDATE $? "Creating /opt/cart directory"
+
+curl -L -o /tmp/cart.zip https://roboshop-artifacts.s3.amazonaws.com/cart-v3.zip &>>"$LOG_FILE"
+VALIDATE $? "Downloading cart"
+
+rm -rf /opt/cart/*
+cd /opt/cart
+VALIDATE $? "Moving to /opt/cart directory"
+
+unzip /tmp/cart.zip &>>"$LOG_FILE"
+VALIDATE $? "Unzipping cart"
+
+npm install &>>"$LOG_FILE"
+VALIDATE $? "Install cart dependencies"
+
+chown -R roboshop:roboshop /opt/cart
+VALIDATE $? "Setting ownership on /opt/cart"
+
+cp "$SCRIPT_DIR/cart.service" /etc/systemd/system/cart.service
+VALIDATE $? "Copying cart service"
+
+systemctl daemon-reload &>>"$LOG_FILE"
+systemctl enable cart &>>"$LOG_FILE"
+systemctl start cart &>>"$LOG_FILE"
+VALIDATE $? "Starting cart"
+
 END_TIME=$(date +%s)
-TOTAL_TIME=$(( $END_TIME - $START_TIME))
-
-echo -e "Script execution completed successfully, $Y time taken: $TOTAL_TIME seconds $N" |tee -a $LOG_FILE
-
-
+TOTAL_TIME=$((END_TIME - START_TIME))
+echo -e "Script execution completed successfully, $Y time taken: $TOTAL_TIME seconds $N" | tee -a "$LOG_FILE
 
 
